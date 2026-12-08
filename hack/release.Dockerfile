@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-ARG ALPINE_VERSION="3.23"
+ARG ALPINE_VERSION="3.25"
 
 FROM scratch AS bin
 
