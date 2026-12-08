@@ -1,0 +1,49 @@
+name: probe-armv7
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    steps:
+      -
+        name: Inspect ARM64 runner
+        run: |
+          uname -a
+          grep CONFIG_COMPAT "/boot/config-$(uname -r)" || true
+          sudo dmesg | grep -Ei '32-bit|AArch32' || true
+          cat /proc/cmdline
+          lscpu
+          ls -l /proc/sys/fs/binfmt_misc/
+          cat /proc/sys/fs/binfmt_misc/qemu-arm || true
+      -
+        name: Pull ARMv7 image
+        run: docker pull --platform linux/arm/v7 ubuntu:resolute
+      -
+        name: Run ARMv7 shell before QEMU setup
+        id: before
+        continue-on-error: true
+        run: docker run --rm --pull=never --platform linux/arm/v7 ubuntu:resolute /bin/sh -c 'dpkg --print-architecture'
+      -
+        name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          cache-image: false
+      -
+        name: Run ARMv7 shell after QEMU setup
+        id: after
+        run: |
+          cat /proc/sys/fs/binfmt_misc/qemu-arm || true
+          docker run --rm --pull=never --platform linux/arm/v7 ubuntu:resolute /bin/sh -c 'dpkg --print-architecture'
+      -
+        name: Summarize results
+        if: always()
+        run: |
+          echo 'Before QEMU setup: ${{ steps.before.outcome }}' >> "$GITHUB_STEP_SUMMARY"
+          echo 'After QEMU setup: ${{ steps.after.outcome }}' >> "$GITHUB_STEP_SUMMARY"
