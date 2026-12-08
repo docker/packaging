@@ -27,7 +27,8 @@ ARG PKG_NAME="docker-offload-plugin"
 
 ARG GO_IMAGE="golang"
 # Must be the exact Go version of the release build, so the package build reproduces it.
-ARG GO_VERSION="1.27.3"
+# The value is always passed at package time, so this default is only a fallback.
+ARG GO_VERSION="1.27"
 ARG GO_IMAGE_VARIANT="trixie"
 
 # stage used as named context that mounts hack/scripts
