@@ -110,7 +110,8 @@ ENV PATH="$PATH:/usr/local/go/bin:$GOPATH/bin"
 ENV DOCKER_BUILDTAGS="apparmor seccomp selinux nri_no_wasm"
 ENV RUNC_BUILDTAGS="apparmor seccomp selinux"
 ARG DISTRO_NAME
-RUN apt-get update && apt-get install -y --no-install-recommends apt-utils bash ca-certificates curl devscripts equivs git
+RUN --mount=type=bind,from=scripts,source=deb-init.sh,target=/usr/local/bin/deb-init \
+    deb-init "$DISTRO_NAME"
 RUN <<EOT
   set -e
   case "$DISTRO_NAME" in
